@@ -1,0 +1,108 @@
+# TipSplit Development Rules
+
+## Project Overview
+TipSplit is a mobile-first bill splitting application built with React Native and Expo. The app simplifies calculating tips and dividing restaurant bills among friends with cultural awareness.
+
+## Core Development Principles
+
+### 1. Technology Stack
+- **Framework**: React Native with Expo SDK 51+
+- **Navigation**: React Navigation v6+
+- **Styling**: NativeWind (Tailwind CSS for React Native)
+- **Language**: TypeScript/JavaScript ES2020+
+- **State Management**: React useState (Phase 1), Zustand (Phase 2+)
+
+### 2. Code Standards
+- **Formatting**: Prettier with 2-space indentation
+- **Linting**: ESLint with React/React Native rules
+- **Naming**: camelCase for variables, PascalCase for components
+- **Comments**: JSDoc for functions, inline for complex logic
+- **File Structure**: Follow the defined project structure in PRD
+
+### 3. UI/UX Requirements
+- **Design System**: Use defined color palette, typography, and spacing scale
+- **Touch Targets**: Minimum 44x44pt (iOS) / 48x48dp (Android)
+- **Accessibility**: WCAG AA compliance (4.5:1 contrast ratio)
+- **Responsive**: Handle keyboard appearance gracefully
+- **Performance**: < 2 second load time, instant calculations
+
+### 4. Feature Implementation Priority
+**Phase 1 (MVP)**: Core functionality
+- Three main screens (Home, Calculator, Info)
+- Basic bill splitting calculation
+- Clean UI with NativeWind
+- Expo Go compatibility
+
+**Phase 2**: UX Enhancement
+- Quick tip percentage buttons
+- Calculation history with AsyncStorage
+- Multiple currency support
+- Enhanced animations
+
+**Phase 3**: Advanced Features
+- Unequal split options
+- Bill scanning with OCR
+- Sharing capabilities
+- Group profiles
+
+**Phase 4**: Polish & Launch
+- Accessibility improvements
+- Localization (Thai + English)
+- App store assets
+- Bug fixes and testing
+
+### 5. Calculation Logic Standards
+```javascript
+tipAmount = billAmount × (tipPercentage ÷ 100)
+totalAmount = billAmount + tipAmount
+perPersonAmount = totalAmount ÷ numberOfPeople
+```
+- Always round to 2 decimal places
+- Validate inputs (bill > 0, people >= 1, tip 0-100%)
+- Handle edge cases gracefully
+
+### 6. Component Architecture
+- **Reusable Components**: Button, Input, ResultCard, TipButton
+- **Screen Components**: HomeScreen, CalculatorScreen, InfoScreen
+- **Utility Functions**: calculations.ts, formatters.ts
+- **Constants**: colors.ts, countries.ts, typography.ts
+
+### 7. Testing Requirements
+- Manual testing for all calculation scenarios
+- Edge case handling (zero values, large numbers)
+- Navigation flow testing
+- Performance testing (no lag, smooth transitions)
+- Accessibility testing (screen readers, font scaling)
+
+### 8. Cultural Considerations
+- Support Thai language and currency (฿)
+- Include tipping etiquette guide for multiple countries
+- Respect cultural differences in tipping practices
+- Use appropriate emojis and visual elements
+
+### 9. Performance Standards
+- Load time: < 2 seconds on 4G
+- Calculation speed: < 100ms
+- Memory usage: < 100MB RAM
+- Battery impact: Minimal (no background processes)
+
+### 10. Security & Privacy
+- No sensitive data collection
+- No login required
+- Local data storage only
+- No third-party analytics in MVP
+
+## Development Workflow
+1. Follow the todo list for systematic development
+2. Test on both iOS and Android via Expo Go
+3. Implement features in phases as defined
+4. Maintain clean, documented code
+5. Regular testing and validation
+6. Accessibility compliance throughout
+
+## Success Metrics
+- 100% calculation accuracy
+- 4.5+ star rating potential
+- 70%+ user retention after first use
+- Zero critical bugs
+- WCAG AA accessibility compliance
