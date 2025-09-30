@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert, Platform } from 'react-native';
 import { TerminalLayout } from '../components/TerminalLayout';
 import { TerminalWindow } from '../components/TerminalWindow';
 import { TerminalButton } from '../components/TerminalButton';
@@ -62,21 +62,28 @@ export const CalculatorScreen: React.FC<CalculatorScreenProps> = ({ navigation }
 
     const newErrors: {[key: string]: string} = {};
 
-    const billError = validateBillAmount(billAmountNum);
-    if (billError) newErrors.billAmount = billError;
+    if (!validateBillAmount(billAmount)) {
+      newErrors.billAmount = 'Bill amount must be greater than 0';
+    }
 
-    const peopleError = validateNumberOfPeople(numberOfPeopleNum);
-    if (peopleError) newErrors.numberOfPeople = peopleError;
+    if (!validateNumberOfPeople(numberOfPeople)) {
+      newErrors.numberOfPeople = 'Number of people must be at least 1';
+    }
 
-    const tipError = validateTipPercentage(tipPercentageNum);
-    if (tipError) newErrors.tipPercentage = tipError;
+    if (!validateTipPercentage(tipPercentage)) {
+      newErrors.tipPercentage = 'Tip percentage must be between 0 and 100';
+    }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
 
-    const calculationResult = calculateTip(billAmountNum, numberOfPeopleNum, tipPercentageNum);
+    const calculationResult = calculateTip({
+      billAmount: billAmountNum,
+      numberOfPeople: numberOfPeopleNum,
+      tipPercentage: tipPercentageNum,
+    });
     setResult(calculationResult);
     setErrors({});
   };
@@ -135,8 +142,16 @@ export const CalculatorScreen: React.FC<CalculatorScreenProps> = ({ navigation }
 
   return (
     <TerminalLayout statusText="CALCULATING">
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-        <TerminalWindow title="BILL CALCULATION MODULE" variant="double">
+      <ScrollView 
+        style={{ flex: 1, backgroundColor: terminalColors.terminal.bg }}
+        showsVerticalScrollIndicator={true}
+        bounces={true}
+        nestedScrollEnabled={true}
+        scrollEnabled={true}
+        contentContainerStyle={Platform.OS === 'web' ? { minHeight: '100%' } : undefined}
+      >
+        <View style={{ padding: terminalLayout.padding.section }}>
+          <TerminalWindow title="BILL CALCULATION MODULE" variant="double">
           <TerminalText size="h3" glow>
             INPUT PARAMETERS
           </TerminalText>
@@ -241,7 +256,7 @@ export const CalculatorScreen: React.FC<CalculatorScreenProps> = ({ navigation }
             <View style={styles.resultContainer}>
               <View style={styles.resultBox}>
                 <TerminalText size="small" type="dim">
-                  ORIGINAL BILL: {selectedCurrency.symbol}{result.billAmount.toFixed(2)}
+                  ORIGINAL BILL: {selectedCurrency.symbol}{billAmount}
                 </TerminalText>
                 <TerminalText size="small" type="dim">
                   TIP AMOUNT ({tipPercentage}%): {selectedCurrency.symbol}{result.tipAmount.toFixed(2)}
@@ -283,6 +298,19 @@ export const CalculatorScreen: React.FC<CalculatorScreenProps> = ({ navigation }
             </View>
           </TerminalWindow>
         )}
+
+        {/* Debug content to test scrolling */}
+        <View style={styles.debugSection}>
+          <TerminalText size="h3" glow>
+            DEBUG SECTION - SCROLL TEST
+          </TerminalText>
+          {Array.from({ length: 20 }, (_, i) => (
+            <TerminalText key={i} size="small" type="dim">
+              DEBUG LINE {i + 1}: This is test content to verify scrolling works properly.
+            </TerminalText>
+          ))}
+        </View>
+        </View>
       </ScrollView>
     </TerminalLayout>
   );
@@ -291,9 +319,7 @@ export const CalculatorScreen: React.FC<CalculatorScreenProps> = ({ navigation }
 const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
-  },
-  content: {
-    padding: terminalLayout.padding.section,
+    backgroundColor: terminalColors.terminal.bg,
   },
   inputSection: {
     marginVertical: terminalLayout.spacing.md,
@@ -357,5 +383,12 @@ const styles = StyleSheet.create({
   actionButton: {
     flex: 1,
     minWidth: 120,
+  },
+  debugSection: {
+    marginTop: terminalLayout.spacing.lg,
+    padding: terminalLayout.padding.section,
+    backgroundColor: terminalColors.terminal.veryDark,
+    borderWidth: 1,
+    borderColor: terminalColors.terminal.dark,
   },
 });

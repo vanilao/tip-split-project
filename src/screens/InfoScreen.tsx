@@ -13,7 +13,12 @@ interface InfoScreenProps {
 export const InfoScreen: React.FC<InfoScreenProps> = ({ navigation }) => {
   return (
     <TerminalLayout statusText="DATABASE ACCESS">
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
+      <ScrollView 
+        style={styles.scrollView} 
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={true}
+        bounces={true}
+      >
         <TerminalWindow title="TIPPING PROTOCOL DATABASE" variant="double">
           <TerminalText size="h3" glow>
             VAULT-TEC CULTURAL DATABASE v2.1
@@ -94,9 +99,11 @@ export const InfoScreen: React.FC<InfoScreenProps> = ({ navigation }) => {
 const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
+    backgroundColor: terminalColors.terminal.bg,
   },
   content: {
     padding: terminalLayout.padding.section,
+    flexGrow: 1,
   },
   databaseInfo: {
     marginVertical: terminalLayout.spacing.md,

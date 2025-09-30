@@ -7,6 +7,7 @@ import { InfoScreen } from '../screens/InfoScreen';
 import { HistoryScreen } from '../screens/HistoryScreen';
 import { UnequalSplitScreen } from '../screens/UnequalSplitScreen';
 import { BillScanScreen } from '../screens/BillScanScreen';
+import { terminalColors, terminalFonts, ascii } from '../constants/terminalColors';
 
 const Stack = createNativeStackNavigator();
 
@@ -17,11 +18,21 @@ export const AppNavigator: React.FC = () => {
         initialRouteName="Home"
         screenOptions={{
           headerStyle: {
-            backgroundColor: '#3B82F6',
+            backgroundColor: terminalColors.terminal.veryDark,
+            borderBottomWidth: 2,
+            borderBottomColor: terminalColors.terminal.primary,
           },
-          headerTintColor: '#FFFFFF',
+          headerTintColor: terminalColors.terminal.primary,
           headerTitleStyle: {
-            fontWeight: '600',
+            fontFamily: terminalFonts.primary,
+            fontSize: terminalFonts.sizes.small,
+            letterSpacing: 1,
+            textShadow: `0 0 8px ${terminalColors.effects.glow}`,
+          },
+          headerBackTitleStyle: {
+            fontFamily: terminalFonts.primary,
+            fontSize: terminalFonts.sizes.tiny,
+            color: terminalColors.terminal.secondary,
           },
         }}
       >
@@ -37,40 +48,40 @@ export const AppNavigator: React.FC = () => {
           name="Calculator"
           component={CalculatorScreen}
           options={{
-            title: 'คำนวณทิป',
-            headerBackTitle: 'กลับ',
+            title: `${ascii.block.repeat(2)} CALCULATOR MODULE ${ascii.block.repeat(2)}`,
+            headerBackTitle: `${ascii.cursor} BACK`,
           }}
         />
         <Stack.Screen
           name="Info"
           component={InfoScreen}
           options={{
-            title: 'ข้อมูลทิป',
-            headerBackTitle: 'กลับ',
+            title: `${ascii.block.repeat(2)} DATABASE ACCESS ${ascii.block.repeat(2)}`,
+            headerBackTitle: `${ascii.cursor} BACK`,
           }}
         />
         <Stack.Screen
           name="History"
           component={HistoryScreen}
           options={{
-            title: 'ประวัติการคำนวณ',
-            headerBackTitle: 'กลับ',
+            title: `${ascii.block.repeat(2)} HISTORY DATABASE ${ascii.block.repeat(2)}`,
+            headerBackTitle: `${ascii.cursor} BACK`,
           }}
         />
         <Stack.Screen
           name="UnequalSplit"
           component={UnequalSplitScreen}
           options={{
-            title: 'แบ่งบิลไม่เท่ากัน',
-            headerBackTitle: 'กลับ',
+            title: `${ascii.block.repeat(2)} UNEQUAL SPLIT ${ascii.block.repeat(2)}`,
+            headerBackTitle: `${ascii.cursor} BACK`,
           }}
         />
         <Stack.Screen
           name="BillScan"
           component={BillScanScreen}
           options={{
-            title: 'สแกนบิล',
-            headerBackTitle: 'กลับ',
+            title: `${ascii.block.repeat(2)} BILL SCANNER ${ascii.block.repeat(2)}`,
+            headerBackTitle: `${ascii.cursor} BACK`,
           }}
         />
       </Stack.Navigator>

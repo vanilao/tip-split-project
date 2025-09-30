@@ -85,6 +85,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: terminalLayout.padding.section,
+    minHeight: 0, // Allow content to shrink
   },
   footer: {
     backgroundColor: terminalColors.terminal.veryDark,

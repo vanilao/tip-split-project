@@ -35,7 +35,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 
   return (
     <TerminalLayout statusText="OPERATIONAL">
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
+      <ScrollView 
+        style={styles.scrollView} 
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={true}
+        bounces={true}
+      >
         <View style={styles.systemInfo}>
           <TerminalText size="small" type="dim">
             > SYSTEM INITIALIZED
@@ -127,9 +132,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
+    backgroundColor: terminalColors.terminal.bg,
   },
   content: {
     padding: terminalLayout.padding.section,
+    flexGrow: 1,
   },
   systemInfo: {
     marginBottom: terminalLayout.spacing.lg,

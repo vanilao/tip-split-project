@@ -195,7 +195,12 @@ export const UnequalSplitScreen: React.FC<UnequalSplitScreenProps> = ({ navigati
 
   return (
     <TerminalLayout statusText="UNEQUAL SPLIT">
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
+      <ScrollView 
+        style={styles.scrollView} 
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={true}
+        bounces={true}
+      >
         <TerminalWindow title="UNEQUAL BILL SPLIT MODULE" variant="double">
           <TerminalText size="h3" glow>
             CUSTOM AMOUNT DISTRIBUTION SYSTEM
@@ -213,7 +218,6 @@ export const UnequalSplitScreen: React.FC<UnequalSplitScreenProps> = ({ navigati
             </TerminalText>
             <View style={styles.inputRow}>
               <TerminalInput
-                label=""
                 value={billAmount}
                 onChangeText={handleBillAmountChange}
                 placeholder="0.00"
@@ -247,7 +251,6 @@ export const UnequalSplitScreen: React.FC<UnequalSplitScreenProps> = ({ navigati
               TIP PERCENTAGE (%)
             </TerminalText>
             <TerminalInput
-              label=""
               value={tipPercentage}
               onChangeText={handleTipPercentageChange}
               placeholder="10"
@@ -279,7 +282,6 @@ export const UnequalSplitScreen: React.FC<UnequalSplitScreenProps> = ({ navigati
                       PERSON #{index + 1} NAME
                     </TerminalText>
                     <TerminalInput
-                      label=""
                       value={person.name}
                       onChangeText={(name) => handlePersonNameChange(person.id, name)}
                       placeholder={`PERSON ${index + 1}`}
@@ -291,7 +293,6 @@ export const UnequalSplitScreen: React.FC<UnequalSplitScreenProps> = ({ navigati
                       AMOUNT ({selectedCurrency.symbol})
                     </TerminalText>
                     <TerminalInput
-                      label=""
                       value={person.amount.toString()}
                       onChangeText={(amount) => handlePersonAmountChange(person.id, amount)}
                       placeholder="0.00"
@@ -322,7 +323,7 @@ export const UnequalSplitScreen: React.FC<UnequalSplitScreenProps> = ({ navigati
 
             {!isAmountsValid && billAmount && (
               <TerminalText size="small" type="error">
-                {'>'} ERROR: PERSONNEL AMOUNTS MUST EQUAL BILL TOTAL
+                &gt; ERROR: PERSONNEL AMOUNTS MUST EQUAL BILL TOTAL
               </TerminalText>
             )}
           </View>
@@ -411,9 +412,11 @@ export const UnequalSplitScreen: React.FC<UnequalSplitScreenProps> = ({ navigati
 const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
+    backgroundColor: terminalColors.terminal.bg,
   },
   content: {
     padding: terminalLayout.padding.section,
+    flexGrow: 1,
   },
   inputSection: {
     marginVertical: terminalLayout.spacing.md,

@@ -85,10 +85,10 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ navigation }) => {
             LOADING HISTORY DATABASE...
           </TerminalText>
           <TerminalText size="small" type="dim">
-            {'>'} ACCESSING STORAGE MODULE
+            &gt; ACCESSING STORAGE MODULE
           </TerminalText>
           <TerminalText size="small" type="dim">
-            {'>'} RETRIEVING CALCULATION RECORDS
+            &gt; RETRIEVING CALCULATION RECORDS
           </TerminalText>
         </View>
       </TerminalLayout>
@@ -97,7 +97,12 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ navigation }) => {
 
   return (
     <TerminalLayout statusText="HISTORY ACCESS">
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
+      <ScrollView 
+        style={styles.scrollView} 
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={true}
+        bounces={true}
+      >
         <TerminalWindow title="CALCULATION HISTORY DATABASE" variant="double">
           <TerminalText size="h3" glow>
             VAULT-TEC ACCOUNTING RECORDS v1.0
@@ -105,13 +110,13 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ navigation }) => {
 
           <View style={styles.databaseInfo}>
             <TerminalText size="small" type="dim">
-              {'>'} ACCESSING CALCULATION HISTORY...
+              &gt; ACCESSING CALCULATION HISTORY...
             </TerminalText>
             <TerminalText size="small" type="success">
-              {'>'} STATUS: CONNECTED
+              &gt; STATUS: CONNECTED
             </TerminalText>
             <TerminalText size="small" type="success">
-              {'>'} RECORDS FOUND: {history.length}
+              &gt; RECORDS FOUND: {history.length}
             </TerminalText>
           </View>
 
@@ -123,10 +128,10 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ navigation }) => {
                 NO CALCULATION RECORDS FOUND
               </TerminalText>
               <TerminalText size="small" type="dim">
-                {'>'} DATABASE EMPTY - NO PREVIOUS CALCULATIONS
+                &gt; DATABASE EMPTY - NO PREVIOUS CALCULATIONS
               </TerminalText>
               <TerminalText size="small" type="dim">
-                {'>'} RECOMMENDATION: EXECUTE NEW CALCULATION
+                &gt; RECOMMENDATION: EXECUTE NEW CALCULATION
               </TerminalText>
               <TerminalButton
                 title="[1] ► NEW CALCULATION"
@@ -197,10 +202,10 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ navigation }) => {
 
           <View style={styles.databaseFooter}>
             <TerminalText size="small" type="dim">
-              {'>'} SCROLL FOR MORE RECORDS...
+              &gt; SCROLL FOR MORE RECORDS...
             </TerminalText>
             <TerminalText size="small" type="dim">
-              {'>'} [SPACE] TO CONTINUE | [ESC] TO EXIT
+              &gt; [SPACE] TO CONTINUE | [ESC] TO EXIT
             </TerminalText>
           </View>
         </TerminalWindow>
@@ -212,9 +217,11 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ navigation }) => {
 const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
+    backgroundColor: terminalColors.terminal.bg,
   },
   content: {
     padding: terminalLayout.padding.section,
+    flexGrow: 1,
   },
   loadingContainer: {
     flex: 1,

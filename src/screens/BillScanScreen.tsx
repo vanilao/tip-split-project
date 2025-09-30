@@ -84,7 +84,12 @@ export const BillScanScreen: React.FC<BillScanScreenProps> = ({ navigation, rout
 
   return (
     <TerminalLayout statusText="BILL SCANNING">
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
+      <ScrollView 
+        style={styles.scrollView} 
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={true}
+        bounces={true}
+      >
         <TerminalWindow title="BILL SCANNING MODULE" variant="double">
           <TerminalText size="h3" glow>
             OPTICAL CHARACTER RECOGNITION SYSTEM
@@ -97,13 +102,13 @@ export const BillScanScreen: React.FC<BillScanScreenProps> = ({ navigation, rout
                   🌐 WEB PLATFORM DETECTED
                 </TerminalText>
                 <TerminalText size="small" type="dim">
-                  {'>'} CAMERA ACCESS LIMITED ON WEB PLATFORM
+                  &gt; CAMERA ACCESS LIMITED ON WEB PLATFORM
                 </TerminalText>
                 <TerminalText size="small" type="dim">
-                  {'>'} IMAGE SELECTION AVAILABLE BUT OCR MAY FAIL
+                  &gt; IMAGE SELECTION AVAILABLE BUT OCR MAY FAIL
                 </TerminalText>
                 <TerminalText size="small" type="dim">
-                  {'>'} RECOMMENDATION: USE MOBILE DEVICE FOR OPTIMAL SCANNING
+                  &gt; RECOMMENDATION: USE MOBILE DEVICE FOR OPTIMAL SCANNING
                 </TerminalText>
               </TerminalWindow>
             ) : null}
@@ -162,7 +167,6 @@ export const BillScanScreen: React.FC<BillScanScreenProps> = ({ navigation, rout
                   BILL AMOUNT ({selectedCurrency.symbol})
                 </TerminalText>
                 <TerminalInput
-                  label=""
                   value={scannedAmount}
                   onChangeText={setScannedAmount}
                   placeholder="0.00"
@@ -226,9 +230,11 @@ export const BillScanScreen: React.FC<BillScanScreenProps> = ({ navigation, rout
 const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
+    backgroundColor: terminalColors.terminal.bg,
   },
   content: {
     padding: terminalLayout.padding.section,
+    flexGrow: 1,
   },
   scanSection: {
     marginVertical: terminalLayout.spacing.lg,

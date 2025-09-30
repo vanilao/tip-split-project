@@ -25,35 +25,33 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({
   });
 
   return (
-    <SafeAreaView style={styles.container}>
-      <FlickerEffect>
-        {showHeader && (
-          <View style={styles.header}>
-            <Text style={styles.headerText}>
-              {ascii.block.repeat(4)} ROBCO INDUSTRIES TERMLINK {ascii.block.repeat(4)}
-            </Text>
-            <Text style={styles.headerSubtext}>
-              {ascii.block.repeat(4)} TIPSPLIT v1.0 BETA {ascii.block.repeat(4)}
-            </Text>
-            <View style={styles.headerBorder} />
-          </View>
-        )}
-
-        <View style={styles.content}>
-          {children}
+    <View style={styles.container}>
+      {showHeader && (
+        <View style={styles.header}>
+          <Text style={styles.headerText}>
+            {ascii.block.repeat(4)} ROBCO INDUSTRIES TERMLINK {ascii.block.repeat(4)}
+          </Text>
+          <Text style={styles.headerSubtext}>
+            {ascii.block.repeat(4)} TIPSPLIT v1.0 BETA {ascii.block.repeat(4)}
+          </Text>
+          <View style={styles.headerBorder} />
         </View>
+      )}
 
-        {showFooter && (
-          <View style={styles.footer}>
-            <TerminalText size="small" type="dim">
-              STATUS: {statusText} | POWER: 100% | V1.0.0 | TIME: {currentTime}
-            </TerminalText>
-          </View>
-        )}
-      </FlickerEffect>
+      <View style={styles.contentWrapper}>
+        {children}
+      </View>
+
+      {showFooter && (
+        <View style={styles.footer}>
+          <TerminalText size="small" type="dim">
+            STATUS: {statusText} | POWER: 100% | V1.0.0 | TIME: {currentTime}
+          </TerminalText>
+        </View>
+      )}
       
       <ScanlineOverlay />
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -90,7 +88,7 @@ const styles = StyleSheet.create({
     backgroundColor: terminalColors.terminal.primary,
     marginTop: terminalLayout.spacing.sm,
   },
-  content: {
+  contentWrapper: {
     flex: 1,
     backgroundColor: terminalColors.terminal.bg,
   },

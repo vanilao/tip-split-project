@@ -4,7 +4,7 @@ import { TerminalText } from './TerminalText';
 import { terminalColors, ascii, terminalFonts, terminalLayout } from '../constants/terminalColors';
 
 interface TerminalInputProps extends TextInputProps {
-  label: string;
+  label?: string;
   error?: string;
   containerStyle?: ViewStyle;
   showCursor?: boolean;
@@ -44,8 +44,7 @@ export const TerminalInput: React.FC<TerminalInputProps> = ({
 
   return (
     <View style={[styles.container, containerStyle]}>
-      <TerminalText style={styles.label}>{label}</TerminalText>
-      
+      {label && label.trim() !== '' && <TerminalText style={styles.label}>{label}</TerminalText>}
       <View style={styles.inputContainer}>
         <TextInput
           style={inputStyles}
@@ -57,14 +56,13 @@ export const TerminalInput: React.FC<TerminalInputProps> = ({
           accessibilityState={{ invalid: !!error }}
           {...props}
         />
-        {showCursor && focused && (
+        {showCursor && focused && ascii.cursor && (
           <TerminalText style={[styles.cursor, { opacity: cursorVisible ? 1 : 0 }]}>
             {ascii.cursor}
           </TerminalText>
         )}
       </View>
-      
-      {error && (
+      {error && error.trim() !== '' && (
         <TerminalText type="error" style={styles.errorText}>
           {error}
         </TerminalText>

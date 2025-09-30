@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useLocalization } from '../contexts/LocalizationContext';
+import { TerminalText } from './TerminalText';
+import { terminalColors, terminalFonts, terminalLayout, ascii } from '../constants/terminalColors';
 
 export const LanguageSelector: React.FC = () => {
   const { language, setLanguage, t } = useLocalization();
@@ -12,7 +14,9 @@ export const LanguageSelector: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{t('common.language') || 'ภาษา'}</Text>
+      <TerminalText size="small" type="dim" style={styles.label}>
+        {ascii.block.repeat(2)} LANGUAGE SELECTION {ascii.block.repeat(2)}
+      </TerminalText>
       <View style={styles.languageGrid}>
         {languages.map((lang) => (
           <TouchableOpacity
@@ -24,13 +28,21 @@ export const LanguageSelector: React.FC = () => {
             onPress={() => setLanguage(lang.code)}
             activeOpacity={0.7}
           >
-            <Text style={styles.flag}>{lang.flag}</Text>
-            <Text style={[
-              styles.languageName,
-              language === lang.code && styles.selectedLanguageName,
-            ]}>
+            <TerminalText size="small" type="dim" style={styles.flag}>
+              {lang.flag}
+            </TerminalText>
+            <TerminalText 
+              size="small" 
+              type={language === lang.code ? "bright" : "dim"}
+              style={styles.languageName}
+            >
               {lang.name}
-            </Text>
+            </TerminalText>
+            {language === lang.code && (
+              <TerminalText size="tiny" type="success" style={styles.selectedIndicator}>
+                {ascii.cursor} SELECTED
+              </TerminalText>
+            )}
           </TouchableOpacity>
         ))}
       </View>
@@ -40,42 +52,38 @@ export const LanguageSelector: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 16,
+    marginBottom: terminalLayout.spacing.lg,
   },
   label: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#111827',
-    marginBottom: 12,
+    marginBottom: terminalLayout.spacing.sm,
+    textAlign: 'center',
   },
   languageGrid: {
     flexDirection: 'row',
-    gap: 12,
+    gap: terminalLayout.spacing.sm,
   },
   languageButton: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    backgroundColor: terminalColors.terminal.veryDark,
+    borderWidth: terminalLayout.borders.normal,
+    borderColor: terminalColors.terminal.dark,
+    paddingHorizontal: terminalLayout.padding.sm,
+    paddingVertical: terminalLayout.padding.sm,
     alignItems: 'center',
     flex: 1,
+    minHeight: 60,
   },
   selectedLanguageButton: {
-    backgroundColor: '#3B82F6',
-    borderColor: '#3B82F6',
+    backgroundColor: terminalColors.terminal.dark,
+    borderColor: terminalColors.terminal.primary,
+    borderWidth: 2,
   },
   flag: {
-    fontSize: 20,
-    marginBottom: 4,
+    marginBottom: terminalLayout.spacing.xs,
   },
   languageName: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#4B5563',
+    marginBottom: terminalLayout.spacing.xs,
   },
-  selectedLanguageName: {
-    color: '#FFFFFF',
+  selectedIndicator: {
+    textAlign: 'center',
   },
 });

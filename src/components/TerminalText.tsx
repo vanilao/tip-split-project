@@ -25,7 +25,7 @@ export const TerminalText: React.FC<TerminalTextProps> = ({
     style,
   ];
 
-  return <Text style={textStyles}>{children}</Text>;
+  return <Text style={textStyles}>{children || ''}</Text>;
 };
 
 const styles = StyleSheet.create({
