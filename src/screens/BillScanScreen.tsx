@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, Image, Alert, Platform } from 'react-native';
-import { Button } from '../components/Button';
-import { Input } from '../components/Input';
+import { View, Text, StyleSheet, ScrollView, Image, Alert, Platform } from 'react-native';
+import { TerminalLayout } from '../components/TerminalLayout';
+import { TerminalWindow } from '../components/TerminalWindow';
+import { TerminalButton } from '../components/TerminalButton';
+import { TerminalText } from '../components/TerminalText';
+import { TerminalInput } from '../components/TerminalInput';
 import { CurrencySelector } from '../components/CurrencySelector';
 import { useLocalization } from '../contexts/LocalizationContext';
 import { showScanOptions, ScanResult } from '../utils/billScanningService';
 import { currencies } from '../types';
+import { terminalColors, ascii, terminalFonts, terminalLayout } from '../constants/terminalColors';
 
 interface BillScanScreenProps {
   navigation: any;
@@ -79,237 +83,186 @@ export const BillScanScreen: React.FC<BillScanScreenProps> = ({ navigation, rout
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <TerminalLayout statusText="BILL SCANNING">
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-        <Text style={styles.title}>📸 สแกนบิล</Text>
-        <Text style={styles.subtitle}>ถ่ายรูปหรือเลือกภาพบิลเพื่อสกัดยอดเงินอัตโนมัติ</Text>
+        <TerminalWindow title="BILL SCANNING MODULE" variant="double">
+          <TerminalText size="h3" glow>
+            OPTICAL CHARACTER RECOGNITION SYSTEM
+          </TerminalText>
 
-        <View style={styles.scanSection}>
-          {Platform.OS === 'web' ? (
-            <View style={styles.webNotice}>
-              <Text style={styles.webNoticeTitle}>🌐 Web Platform Notice</Text>
-              <Text style={styles.webNoticeText}>
-                Bill scanning with camera is only available on mobile devices. 
-                On web, you can still select images from your computer, but text recognition may not work.
-              </Text>
-            </View>
-          ) : null}
-          
-          <Button
-            title={isScanning ? "กำลังสแกน..." : "📷 สแกนบิล"}
-            onPress={handleScanBill}
-            disabled={isScanning}
-            style={styles.scanButton}
-          />
-
-          {scanResult && (
-            <View style={styles.resultCard}>
-              <Text style={styles.resultTitle}>ผลการสแกน</Text>
-              
-              {scanResult.success ? (
-                <View style={styles.successResult}>
-                  <Text style={styles.successText}>✅ สแกนสำเร็จ!</Text>
-                  <Text style={styles.amountText}>
-                    {scanResult.currency || selectedCurrency.symbol}{scanResult.amount?.toFixed(2)}
-                  </Text>
-                  {scanResult.rawText && (
-                    <Text style={styles.rawTextLabel}>ข้อความที่พบ:</Text>
-                  )}
-                  {scanResult.rawText && (
-                    <Text style={styles.rawText}>{scanResult.rawText}</Text>
-                  )}
-                </View>
-              ) : (
-                <View style={styles.errorResult}>
-                  <Text style={styles.errorText}>❌ {scanResult.error}</Text>
-                </View>
-              )}
-            </View>
-          )}
-
-          <View style={styles.manualSection}>
-            <Text style={styles.manualTitle}>หรือกรอกเอง</Text>
+          <View style={styles.scanSection}>
+            {Platform.OS === 'web' ? (
+              <TerminalWindow title="PLATFORM NOTICE" variant="single">
+                <TerminalText size="small" type="warning" glow>
+                  🌐 WEB PLATFORM DETECTED
+                </TerminalText>
+                <TerminalText size="small" type="dim">
+                  {'>'} CAMERA ACCESS LIMITED ON WEB PLATFORM
+                </TerminalText>
+                <TerminalText size="small" type="dim">
+                  {'>'} IMAGE SELECTION AVAILABLE BUT OCR MAY FAIL
+                </TerminalText>
+                <TerminalText size="small" type="dim">
+                  {'>'} RECOMMENDATION: USE MOBILE DEVICE FOR OPTIMAL SCANNING
+                </TerminalText>
+              </TerminalWindow>
+            ) : null}
             
-            <CurrencySelector
-              selectedCurrency={selectedCurrency}
-              onCurrencyChange={setSelectedCurrency}
-              currencies={currencies}
+            <TerminalButton
+              title={isScanning ? "[SCANNING...]" : "[📷 SCAN BILL]"}
+              onPress={handleScanBill}
+              disabled={isScanning}
+              style={styles.scanButton}
             />
 
-            <Input
-              label={`${t('calculator.billAmount') || 'ยอดบิล'} (${selectedCurrency.symbol})`}
-              value={scannedAmount}
-              onChangeText={setScannedAmount}
-              placeholder="0.00"
-              keyboardType="numeric"
-              accessibilityLabel={t('calculator.billAmount') || 'ยอดบิล'}
-              accessibilityHint={t('calculator.billAmountHint') || 'กรอกยอดเงินที่ต้องการคำนวณทิป'}
-            />
+            {scanResult && (
+              <TerminalWindow title="SCAN RESULTS" variant="single">
+                {scanResult.success ? (
+                  <View style={styles.successResult}>
+                    <TerminalText size="body" type="success" glow>
+                      ✅ SCAN SUCCESSFUL
+                    </TerminalText>
+                    <TerminalText size="h2" type="bright" glow>
+                      {scanResult.currency || selectedCurrency.symbol}{scanResult.amount?.toFixed(2)}
+                    </TerminalText>
+                    {scanResult.rawText && (
+                      <View style={styles.rawTextContainer}>
+                        <TerminalText size="small" type="dim">
+                          DETECTED TEXT:
+                        </TerminalText>
+                        <TerminalText size="small" type="dim">
+                          {scanResult.rawText}
+                        </TerminalText>
+                      </View>
+                    )}
+                  </View>
+                ) : (
+                  <View style={styles.errorResult}>
+                    <TerminalText size="body" type="error">
+                      ❌ SCAN FAILED: {scanResult.error}
+                    </TerminalText>
+                  </View>
+                )}
+              </TerminalWindow>
+            )}
 
-            <View style={styles.buttons}>
-              <Button
-                title="ใช้ยอดนี้"
-                onPress={handleUseScannedAmount}
-                disabled={!scannedAmount || parseFloat(scannedAmount) <= 0}
-                style={styles.useButton}
-              />
+            <TerminalWindow title="MANUAL ENTRY" variant="single">
+              <TerminalText size="body" type="bright">
+                OR ENTER AMOUNT MANUALLY
+              </TerminalText>
               
-              <Button
-                title="กรอกใหม่"
-                onPress={handleManualEntry}
-                variant="secondary"
-                style={styles.resetButton}
+              <CurrencySelector
+                selectedCurrency={selectedCurrency}
+                onCurrencyChange={setSelectedCurrency}
+                currencies={currencies}
               />
-            </View>
-          </View>
-        </View>
 
-        <View style={styles.tipsSection}>
-          <Text style={styles.tipsTitle}>💡 เคล็ดลับการสแกน</Text>
-          <Text style={styles.tipText}>• วางบิลบนพื้นหลังเรียบ</Text>
-          <Text style={styles.tipText}>• ใช้แสงสว่างเพียงพอ</Text>
-          <Text style={styles.tipText}>• ให้บิลอยู่ในกรอบภาพ</Text>
-          <Text style={styles.tipText}>• หลีกเลี่ยงเงาและสะท้อน</Text>
-        </View>
+              <View style={styles.inputSection}>
+                <TerminalText size="small" type="dim">
+                  BILL AMOUNT ({selectedCurrency.symbol})
+                </TerminalText>
+                <TerminalInput
+                  label=""
+                  value={scannedAmount}
+                  onChangeText={setScannedAmount}
+                  placeholder="0.00"
+                  keyboardType="numeric"
+                  accessibilityLabel={t('calculator.billAmount') || 'ยอดบิล'}
+                  accessibilityHint={t('calculator.billAmountHint') || 'กรอกยอดเงินที่ต้องการคำนวณทิป'}
+                />
+              </View>
+
+              <View style={styles.actionButtons}>
+                <TerminalButton
+                  title="[USE AMOUNT]"
+                  onPress={handleUseScannedAmount}
+                  disabled={!scannedAmount || parseFloat(scannedAmount) <= 0}
+                  style={styles.actionButton}
+                />
+                
+                <TerminalButton
+                  title="[CLEAR]"
+                  onPress={handleManualEntry}
+                  variant="secondary"
+                  style={styles.actionButton}
+                />
+              </View>
+            </TerminalWindow>
+          </View>
+        </TerminalWindow>
+
+        <TerminalWindow title="SCANNING PROTOCOLS" variant="single">
+          <TerminalText size="body" type="bright" glow>
+            OPTIMAL SCANNING PROCEDURES:
+          </TerminalText>
+          <TerminalText size="small" type="dim">
+            {ascii.bullet} PLACE BILL ON FLAT SURFACE
+          </TerminalText>
+          <TerminalText size="small" type="dim">
+            {ascii.bullet} ENSURE ADEQUATE LIGHTING
+          </TerminalText>
+          <TerminalText size="small" type="dim">
+            {ascii.bullet} KEEP BILL WITHIN FRAME
+          </TerminalText>
+          <TerminalText size="small" type="dim">
+            {ascii.bullet} AVOID SHADOWS AND REFLECTIONS
+          </TerminalText>
+          <TerminalText size="small" type="dim">
+            {ascii.bullet} HOLD DEVICE STEADY
+          </TerminalText>
+        </TerminalWindow>
+
+        <TerminalButton
+          title="⮌ BACK TO CALCULATOR"
+          onPress={() => navigation.goBack()}
+          variant="secondary"
+          style={styles.backButton}
+        />
       </ScrollView>
-    </SafeAreaView>
+    </TerminalLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
   scrollView: {
     flex: 1,
   },
   content: {
-    padding: 24,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#111827',
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#4B5563',
-    textAlign: 'center',
-    marginBottom: 32,
+    padding: terminalLayout.padding.section,
   },
   scanSection: {
-    marginBottom: 32,
+    marginVertical: terminalLayout.spacing.lg,
   },
   scanButton: {
-    width: '100%',
-    marginBottom: 24,
-  },
-  resultCard: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  resultTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 12,
+    marginBottom: terminalLayout.spacing.lg,
   },
   successResult: {
     alignItems: 'center',
+    padding: terminalLayout.spacing.md,
   },
-  successText: {
-    fontSize: 16,
-    color: '#10B981',
-    fontWeight: '600',
-    marginBottom: 8,
-  },
-  amountText: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#3B82F6',
-    marginBottom: 16,
-  },
-  rawTextLabel: {
-    fontSize: 14,
-    color: '#6B7280',
-    marginBottom: 8,
-  },
-  rawText: {
-    fontSize: 12,
-    color: '#4B5563',
-    textAlign: 'center',
-    lineHeight: 18,
+  rawTextContainer: {
+    marginTop: terminalLayout.spacing.md,
+    backgroundColor: terminalColors.terminal.bgDark,
+    borderWidth: 1,
+    borderColor: terminalColors.terminal.dark,
+    padding: terminalLayout.spacing.sm,
   },
   errorResult: {
     alignItems: 'center',
+    padding: terminalLayout.spacing.md,
   },
-  errorText: {
-    fontSize: 16,
-    color: '#EF4444',
-    fontWeight: '600',
+  inputSection: {
+    marginVertical: terminalLayout.spacing.md,
   },
-  manualSection: {
-    marginTop: 16,
+  actionButtons: {
+    flexDirection: 'row',
+    gap: terminalLayout.spacing.sm,
+    marginTop: terminalLayout.spacing.lg,
   },
-  manualTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 16,
+  actionButton: {
+    flex: 1,
   },
-  buttons: {
-    marginTop: 24,
-    gap: 12,
-  },
-  useButton: {
-    width: '100%',
-  },
-  resetButton: {
-    width: '100%',
-  },
-  tipsSection: {
-    backgroundColor: '#EFF6FF',
-    borderRadius: 12,
-    padding: 20,
-    borderLeftWidth: 4,
-    borderLeftColor: '#3B82F6',
-  },
-  tipsTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1E40AF',
-    marginBottom: 12,
-  },
-  tipText: {
-    fontSize: 14,
-    color: '#1E40AF',
-    marginBottom: 4,
-    lineHeight: 20,
-  },
-  webNotice: {
-    backgroundColor: '#FEF3C7',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 20,
-    borderLeftWidth: 4,
-    borderLeftColor: '#F59E0B',
-  },
-  webNoticeTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#92400E',
-    marginBottom: 8,
-  },
-  webNoticeText: {
-    fontSize: 14,
-    color: '#92400E',
-    lineHeight: 20,
+  backButton: {
+    marginTop: terminalLayout.spacing.lg,
   },
 });

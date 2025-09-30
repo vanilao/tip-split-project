@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, Alert } from 'react-native';
-import { Input } from '../components/Input';
-import { Button } from '../components/Button';
-import { TipButton } from '../components/TipButton';
-import { ResultCard } from '../components/ResultCard';
-import { AnimatedResultCard } from '../components/AnimatedResultCard';
+import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { TerminalLayout } from '../components/TerminalLayout';
+import { TerminalWindow } from '../components/TerminalWindow';
+import { TerminalButton } from '../components/TerminalButton';
+import { TerminalText } from '../components/TerminalText';
+import { TerminalInput } from '../components/TerminalInput';
 import { CurrencySelector } from '../components/CurrencySelector';
 import { calculateTip, validateBillAmount, validateNumberOfPeople, validateTipPercentage } from '../utils/calculations';
 import { formatNumber, formatPercentage } from '../utils/formatters';
 import { saveCalculation } from '../utils/historyService';
 import { shareCalculation } from '../utils/sharingService';
 import { CalculationInputs, Currency, currencies } from '../types';
+import { terminalColors, ascii, terminalFonts, terminalLayout } from '../constants/terminalColors';
 
 interface CalculatorScreenProps {
   navigation: any;
@@ -27,75 +28,57 @@ export const CalculatorScreen: React.FC<CalculatorScreenProps> = ({ navigation }
 
   const quickTipPercentages = [10, 15, 18, 20];
 
-  useEffect(() => {
-    calculateResult();
-  }, [billAmount, numberOfPeople, tipPercentage]);
-
-  const calculateResult = () => {
-    if (!billAmount || !numberOfPeople || !tipPercentage) {
-      setResult(null);
-      return;
-    }
-
-    const bill = parseFloat(billAmount);
-    const people = parseInt(numberOfPeople, 10);
-    const tip = parseFloat(tipPercentage);
-
-    if (!validateBillAmount(billAmount) || !validateNumberOfPeople(numberOfPeople) || !validateTipPercentage(tipPercentage)) {
-      setResult(null);
-      return;
-    }
-
-    try {
-      const calculationResult = calculateTip({
-        billAmount: bill,
-        numberOfPeople: people,
-        tipPercentage: tip,
-      });
-      setResult(calculationResult);
-    } catch (error) {
-      setResult(null);
-    }
-  };
-
-  const handleBillAmountChange = (value: string) => {
-    const formatted = formatNumber(value);
-    setBillAmount(formatted);
-    
-    if (value && !validateBillAmount(formatted)) {
-      setErrors(prev => ({ ...prev, billAmount: 'ยอดบิลต้องมากกว่า 0' }));
-    } else {
+  const handleBillAmountChange = (text: string) => {
+    setBillAmount(text);
+    if (errors.billAmount) {
       setErrors(prev => ({ ...prev, billAmount: '' }));
     }
   };
 
-  const handleNumberOfPeopleChange = (value: string) => {
-    const formatted = value.replace(/[^0-9]/g, '');
-    setNumberOfPeople(formatted);
-    
-    if (value && !validateNumberOfPeople(formatted)) {
-      setErrors(prev => ({ ...prev, numberOfPeople: 'จำนวนคนต้องเป็นตัวเลขมากกว่า 0' }));
-    } else {
+  const handleNumberOfPeopleChange = (text: string) => {
+    setNumberOfPeople(text);
+    if (errors.numberOfPeople) {
       setErrors(prev => ({ ...prev, numberOfPeople: '' }));
     }
   };
 
-  const handleTipPercentageChange = (value: string) => {
-    const formatted = formatPercentage(value);
-    setTipPercentage(formatted);
-    setSelectedTipPercentage(parseFloat(formatted) || 0);
-    
-    if (value && !validateTipPercentage(formatted)) {
-      setErrors(prev => ({ ...prev, tipPercentage: 'เปอร์เซ็นต์ทิปต้องอยู่ระหว่าง 0-100' }));
-    } else {
+  const handleTipPercentageChange = (text: string) => {
+    setTipPercentage(text);
+    if (errors.tipPercentage) {
       setErrors(prev => ({ ...prev, tipPercentage: '' }));
     }
   };
 
   const handleQuickTipSelect = (percentage: number) => {
-    setTipPercentage(percentage.toString());
     setSelectedTipPercentage(percentage);
+    setTipPercentage(percentage.toString());
     setErrors(prev => ({ ...prev, tipPercentage: '' }));
+  };
+
+  const handleCalculate = () => {
+    const billAmountNum = parseFloat(billAmount);
+    const numberOfPeopleNum = parseInt(numberOfPeople, 10);
+    const tipPercentageNum = parseFloat(tipPercentage);
+
+    const newErrors: {[key: string]: string} = {};
+
+    const billError = validateBillAmount(billAmountNum);
+    if (billError) newErrors.billAmount = billError;
+
+    const peopleError = validateNumberOfPeople(numberOfPeopleNum);
+    if (peopleError) newErrors.numberOfPeople = peopleError;
+
+    const tipError = validateTipPercentage(tipPercentageNum);
+    if (tipError) newErrors.tipPercentage = tipError;
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    const calculationResult = calculateTip(billAmountNum, numberOfPeopleNum, tipPercentageNum);
+    setResult(calculationResult);
+    setErrors({});
   };
 
   const handleSaveCalculation = async () => {
@@ -113,7 +96,7 @@ export const CalculatorScreen: React.FC<CalculatorScreenProps> = ({ navigation }
         result,
         selectedCurrency.symbol
       );
-      
+
       Alert.alert('บันทึกสำเร็จ', 'การคำนวณถูกบันทึกในประวัติแล้ว');
     } catch (error) {
       console.error('Error saving calculation:', error);
@@ -151,181 +134,228 @@ export const CalculatorScreen: React.FC<CalculatorScreenProps> = ({ navigation }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <TerminalLayout statusText="CALCULATING">
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-        <Text style={styles.title}>🧾 คำนวณทิปและแบ่งบิล</Text>
-        
-        <CurrencySelector
-          selectedCurrency={selectedCurrency}
-          onCurrencyChange={setSelectedCurrency}
-          currencies={currencies}
-        />
-        
-        <View style={styles.billAmountSection}>
-          <Input
-            label={`ยอดบิล (${selectedCurrency.symbol})`}
-            value={billAmount}
-            onChangeText={handleBillAmountChange}
-            placeholder="0.00"
-            keyboardType="numeric"
-            error={errors.billAmount}
-            accessibilityLabel="ยอดบิล"
-            accessibilityHint="กรอกยอดเงินที่ต้องการคำนวณทิป"
-            style={styles.billAmountInput}
+        <TerminalWindow title="BILL CALCULATION MODULE" variant="double">
+          <TerminalText size="h3" glow>
+            INPUT PARAMETERS
+          </TerminalText>
+
+          <CurrencySelector
+            selectedCurrency={selectedCurrency}
+            onCurrencyChange={setSelectedCurrency}
+            currencies={currencies}
           />
-          <Button
-            title="📷"
-            onPress={() => navigation.navigate('BillScan', {
-              onAmountScanned: (amount: number, currency: string) => {
-                setBillAmount(amount.toString());
-                const currencyObj = currencies.find(c => c.symbol === currency);
-                if (currencyObj) {
-                  setSelectedCurrency(currencyObj);
-                }
-              }
-            })}
-            variant="secondary"
-            size="small"
-            style={styles.scanButton}
-            accessibilityLabel="สแกนบิล"
-            accessibilityHint="ถ่ายรูปบิลเพื่อสกัดยอดเงินอัตโนมัติ"
-          />
-        </View>
-        
-        <Input
-          label="จำนวนคน"
-          value={numberOfPeople}
-          onChangeText={handleNumberOfPeopleChange}
-          placeholder="1"
-          keyboardType="numeric"
-          error={errors.numberOfPeople}
-          accessibilityLabel="จำนวนคน"
-          accessibilityHint="กรอกจำนวนคนที่จะแบ่งบิล"
-        />
-        
-        <View style={styles.tipSection}>
-          <Text style={styles.tipLabel}>เปอร์เซ็นต์ทิป</Text>
           
-          <View style={styles.quickTipButtons}>
-            {quickTipPercentages.map((percentage) => (
-              <TipButton
-                key={percentage}
-                percentage={percentage}
-                isSelected={selectedTipPercentage === percentage}
-                onPress={handleQuickTipSelect}
-                style={styles.tipButton}
+          <View style={styles.inputSection}>
+            <TerminalText size="small" type="dim">
+              TOTAL BILL AMOUNT ({selectedCurrency.symbol})
+            </TerminalText>
+            <View style={styles.inputRow}>
+              <TerminalInput
+                value={billAmount}
+                onChangeText={handleBillAmountChange}
+                placeholder="0.00"
+                keyboardType="numeric"
+                error={errors.billAmount}
+                accessibilityLabel="ยอดบิล"
+                accessibilityHint="กรอกยอดเงินที่ต้องการคำนวณทิป"
+                style={styles.billAmountInput}
               />
-            ))}
+              <TerminalButton
+                title="📷"
+                onPress={() => navigation.navigate('BillScan', {
+                  onAmountScanned: (amount: number, currency: string) => {
+                    setBillAmount(amount.toString());
+                    const currencyObj = currencies.find(c => c.symbol === currency);
+                    if (currencyObj) {
+                      setSelectedCurrency(currencyObj);
+                    }
+                  }
+                })}
+                variant="secondary"
+                style={styles.scanButton}
+                accessibilityLabel="สแกนบิล"
+                accessibilityHint="ถ่ายรูปบิลเพื่อสกัดยอดเงินอัตโนมัติ"
+              />
+            </View>
           </View>
           
-          <Input
-            label="หรือระบุเอง (%)"
-            value={tipPercentage}
-            onChangeText={handleTipPercentageChange}
-            placeholder="10"
-            keyboardType="numeric"
-            error={errors.tipPercentage}
-            accessibilityLabel="เปอร์เซ็นต์ทิป"
-            accessibilityHint="กรอกเปอร์เซ็นต์ทิปที่ต้องการ"
+          <View style={styles.inputSection}>
+            <TerminalText size="small" type="dim">
+              NUMBER OF PEOPLE
+            </TerminalText>
+            <TerminalInput
+              value={numberOfPeople}
+              onChangeText={handleNumberOfPeopleChange}
+              placeholder="1"
+              keyboardType="numeric"
+              error={errors.numberOfPeople}
+              accessibilityLabel="จำนวนคน"
+              accessibilityHint="กรอกจำนวนคนที่จะแบ่งบิล"
+            />
+          </View>
+
+          <View style={styles.tipSection}>
+            <TerminalText size="small" type="dim">
+              TIP PERCENTAGE
+            </TerminalText>
+
+            <View style={styles.quickTipButtons}>
+              {quickTipPercentages.map(percentage => (
+                <TerminalButton
+                  key={percentage}
+                  title={`${percentage}%`}
+                  onPress={() => handleQuickTipSelect(percentage)}
+                  variant={selectedTipPercentage === percentage ? 'primary' : 'secondary'}
+                  style={styles.tipButton}
+                />
+              ))}
+            </View>
+
+            <TerminalInput
+              label="CUSTOM PERCENTAGE"
+              value={tipPercentage}
+              onChangeText={handleTipPercentageChange}
+              placeholder="10"
+              keyboardType="numeric"
+              error={errors.tipPercentage}
+              accessibilityLabel="เปอร์เซ็นต์ทิป"
+              accessibilityHint="กรอกเปอร์เซ็นต์ทิปที่ต้องการ"
+            />
+          </View>
+
+          <TerminalButton
+            title="► EXECUTE CALCULATION"
+            onPress={handleCalculate}
+            style={styles.calculateButton}
           />
-        </View>
-        
-        <AnimatedResultCard
-          tipAmount={result?.tipAmount || 0}
-          totalAmount={result?.totalAmount || 0}
-          perPersonAmount={result?.perPersonAmount || 0}
-          currencySymbol={selectedCurrency.symbol}
-          isVisible={!!result}
-        />
-        
-        <View style={styles.buttons}>
-          {result && (
-            <>
-              <Button
-                title="บันทึกการคำนวณ"
+        </TerminalWindow>
+
+        {result && (
+          <TerminalWindow title="CALCULATION RESULTS" variant="double">
+            <TerminalText size="h3" type="success" glow>
+              CALCULATION STATUS: SUCCESS
+            </TerminalText>
+
+            <View style={styles.resultContainer}>
+              <View style={styles.resultBox}>
+                <TerminalText size="small" type="dim">
+                  ORIGINAL BILL: {selectedCurrency.symbol}{result.billAmount.toFixed(2)}
+                </TerminalText>
+                <TerminalText size="small" type="dim">
+                  TIP AMOUNT ({tipPercentage}%): {selectedCurrency.symbol}{result.tipAmount.toFixed(2)}
+                </TerminalText>
+                <View style={styles.separator} />
+                <TerminalText size="body" type="bright" glow>
+                  TOTAL AMOUNT: {selectedCurrency.symbol}{result.totalAmount.toFixed(2)}
+                </TerminalText>
+              </View>
+
+              <View style={styles.splitBox}>
+                <TerminalText size="small" type="dim">
+                  SPLIT: {numberOfPeople} PEOPLE
+                </TerminalText>
+                <TerminalText size="h2" type="success" glow>
+                  ►►► EACH PERSON PAYS: {selectedCurrency.symbol}{result.perPersonAmount.toFixed(2)}
+                </TerminalText>
+              </View>
+            </View>
+
+            <View style={styles.actionButtons}>
+              <TerminalButton
+                title="✓ SAVE TO HISTORY"
                 onPress={handleSaveCalculation}
-                style={styles.saveButton}
+                style={styles.actionButton}
               />
-              <Button
-                title="📤 แชร์ผลลัพธ์"
+              <TerminalButton
+                title="📤 SHARE RESULTS"
                 onPress={handleShareCalculation}
                 variant="secondary"
-                style={styles.shareButton}
+                style={styles.actionButton}
               />
-            </>
-          )}
-          <Button
-            title="รีเซ็ต"
-            onPress={handleReset}
-            variant="secondary"
-            style={styles.resetButton}
-          />
-        </View>
+              <TerminalButton
+                title="⮌ NEW CALCULATION"
+                onPress={handleReset}
+                variant="secondary"
+                style={styles.actionButton}
+              />
+            </View>
+          </TerminalWindow>
+        )}
       </ScrollView>
-    </SafeAreaView>
+    </TerminalLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
   scrollView: {
     flex: 1,
   },
   content: {
-    padding: 24,
+    padding: terminalLayout.padding.section,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#111827',
-    textAlign: 'center',
-    marginBottom: 32,
+  inputSection: {
+    marginVertical: terminalLayout.spacing.md,
   },
-  tipSection: {
-    marginBottom: 16,
-  },
-  tipLabel: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#111827',
-    marginBottom: 12,
-  },
-  quickTipButtons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginBottom: 16,
-  },
-  tipButton: {
-    flex: 1,
-    minWidth: 60,
-  },
-  billAmountSection: {
+  inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: 12,
+    gap: terminalLayout.spacing.sm,
   },
   billAmountInput: {
     flex: 1,
   },
   scanButton: {
-    paddingHorizontal: 16,
+    paddingHorizontal: terminalLayout.spacing.md,
     minWidth: 60,
   },
-  buttons: {
-    marginTop: 24,
-    gap: 12,
+  tipSection: {
+    marginVertical: terminalLayout.spacing.md,
   },
-  saveButton: {
-    width: '100%',
+  quickTipButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: terminalLayout.spacing.sm,
+    marginVertical: terminalLayout.spacing.sm,
   },
-  shareButton: {
-    width: '100%',
+  tipButton: {
+    flex: 1,
+    minWidth: 60,
   },
-  resetButton: {
-    width: '100%',
+  calculateButton: {
+    marginTop: terminalLayout.spacing.lg,
+  },
+  resultContainer: {
+    marginVertical: terminalLayout.spacing.lg,
+  },
+  resultBox: {
+    backgroundColor: terminalColors.terminal.bgDark,
+    borderWidth: 1,
+    borderColor: terminalColors.terminal.dark,
+    padding: terminalLayout.spacing.md,
+    marginBottom: terminalLayout.spacing.md,
+  },
+  splitBox: {
+    backgroundColor: terminalColors.terminal.bgDark,
+    borderWidth: 1,
+    borderColor: terminalColors.terminal.primary,
+    padding: terminalLayout.spacing.md,
+    alignItems: 'center',
+  },
+  separator: {
+    height: 1,
+    backgroundColor: terminalColors.terminal.dark,
+    marginVertical: terminalLayout.spacing.sm,
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: terminalLayout.spacing.sm,
+    marginTop: terminalLayout.spacing.lg,
+  },
+  actionButton: {
+    flex: 1,
+    minWidth: 120,
   },
 });

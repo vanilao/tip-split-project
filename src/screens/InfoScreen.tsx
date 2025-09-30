@@ -1,6 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { TerminalLayout } from '../components/TerminalLayout';
+import { TerminalWindow } from '../components/TerminalWindow';
+import { TerminalText } from '../components/TerminalText';
 import { tippingGuide } from '../constants/countries';
+import { terminalColors, ascii, terminalFonts, terminalLayout } from '../constants/terminalColors';
 
 interface InfoScreenProps {
   navigation: any;
@@ -8,116 +12,114 @@ interface InfoScreenProps {
 
 export const InfoScreen: React.FC<InfoScreenProps> = ({ navigation }) => {
   return (
-    <SafeAreaView style={styles.container}>
+    <TerminalLayout statusText="DATABASE ACCESS">
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-        <Text style={styles.title}>🌍 ข้อมูลเกี่ยวกับทิป</Text>
-        <Text style={styles.subtitle}>มารยาทการให้ทิปในประเทศต่างๆ</Text>
-        
-        {tippingGuide.map((country, index) => (
-          <View key={index} style={styles.countryCard}>
-            <View style={styles.countryHeader}>
-              <Text style={styles.flag}>{country.flag}</Text>
-              <Text style={styles.countryName}>{country.country}</Text>
-            </View>
-            
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>มาตรฐาน:</Text>
-              <Text style={styles.infoValue}>{country.standard}</Text>
-            </View>
-            
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>หมายเหตุ:</Text>
-              <Text style={styles.infoValue}>{country.notes}</Text>
-            </View>
-            
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>บริบท:</Text>
-              <Text style={styles.infoValue}>{country.context}</Text>
-            </View>
+        <TerminalWindow title="TIPPING PROTOCOL DATABASE" variant="double">
+          <TerminalText size="h3" glow>
+            VAULT-TEC CULTURAL DATABASE v2.1
+          </TerminalText>
+
+          <View style={styles.databaseInfo}>
+            <TerminalText size="small" type="dim">
+              > ACCESSING VAULT-TEC CULTURAL DATABASE...
+            </TerminalText>
+            <TerminalText size="small" type="success">
+              > STATUS: CONNECTED
+            </TerminalText>
+            <TerminalText size="small" type="success">
+              > LOADING ENTRIES...
+            </TerminalText>
           </View>
-        ))}
-        
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>
-            💡 เคล็ดลับ: ตรวจสอบใบเสร็จก่อนให้ทิป เพราะบางร้านอาจรวมค่าบริการแล้ว
-          </Text>
-        </View>
+
+          <View style={styles.separator} />
+
+          {tippingGuide.map((country, index) => (
+            <View key={index} style={styles.countryEntry}>
+              <TerminalText size="body" type="bright" glow>
+                [REGION: {country.country.toUpperCase()} - CODE: {country.country.substring(0, 2).toUpperCase()}]
+              </TerminalText>
+              
+              <View style={styles.countryInfo}>
+                <TerminalText size="small" type="dim">
+                  {ascii.bullet} STANDARD TIP: {country.standard}
+                </TerminalText>
+                <TerminalText size="small" type="dim">
+                  {ascii.bullet} SERVICE CHARGE: {country.context.includes('รวม') ? 'Often included' : 'Rarely included'}
+                </TerminalText>
+                <TerminalText size="small" type="dim">
+                  {ascii.bullet} CULTURAL NOTE: {country.notes}
+                </TerminalText>
+                <TerminalText size="small" type="dim">
+                  {ascii.bullet} RECOMMENDATION: {country.context}
+                </TerminalText>
+              </View>
+
+              {index < tippingGuide.length - 1 && (
+                <View style={styles.entrySeparator} />
+              )}
+            </View>
+          ))}
+
+          <View style={styles.separator} />
+
+          <View style={styles.databaseFooter}>
+            <TerminalText size="small" type="dim">
+              > SCROLL FOR MORE ENTRIES...
+            </TerminalText>
+            <TerminalText size="small" type="dim">
+              > [SPACE] TO CONTINUE | [ESC] TO EXIT
+            </TerminalText>
+          </View>
+        </TerminalWindow>
+
+        <TerminalWindow title="SYSTEM TIPS" variant="single">
+          <TerminalText size="small" type="warning" glow>
+            {ascii.bullet} CHECK BILL FIRST - Some establishments include service charge
+          </TerminalText>
+          <TerminalText size="small" type="warning" glow>
+            {ascii.bullet} CASH PREFERRED - Some places prefer cash tips
+          </TerminalText>
+          <TerminalText size="small" type="warning" glow>
+            {ascii.bullet} CULTURAL SENSITIVITY - Respect local customs
+          </TerminalText>
+          <TerminalText size="small" type="warning" glow>
+            {ascii.bullet} QUALITY MATTERS - Adjust tip based on service quality
+          </TerminalText>
+        </TerminalWindow>
       </ScrollView>
-    </SafeAreaView>
+    </TerminalLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
   scrollView: {
     flex: 1,
   },
   content: {
-    padding: 24,
+    padding: terminalLayout.padding.section,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#111827',
-    textAlign: 'center',
-    marginBottom: 8,
+  databaseInfo: {
+    marginVertical: terminalLayout.spacing.md,
   },
-  subtitle: {
-    fontSize: 16,
-    color: '#4B5563',
-    textAlign: 'center',
-    marginBottom: 32,
+  separator: {
+    height: 1,
+    backgroundColor: terminalColors.terminal.dark,
+    marginVertical: terminalLayout.spacing.lg,
   },
-  countryCard: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+  countryEntry: {
+    marginVertical: terminalLayout.spacing.md,
   },
-  countryHeader: {
-    flexDirection: 'row',
+  countryInfo: {
+    marginLeft: terminalLayout.spacing.md,
+    marginTop: terminalLayout.spacing.sm,
+  },
+  entrySeparator: {
+    height: 1,
+    backgroundColor: terminalColors.terminal.veryDark,
+    marginVertical: terminalLayout.spacing.md,
+  },
+  databaseFooter: {
+    marginTop: terminalLayout.spacing.lg,
     alignItems: 'center',
-    marginBottom: 16,
-  },
-  flag: {
-    fontSize: 24,
-    marginRight: 12,
-  },
-  countryName: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#111827',
-  },
-  infoRow: {
-    marginBottom: 12,
-  },
-  infoLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#4B5563',
-    marginBottom: 4,
-  },
-  infoValue: {
-    fontSize: 16,
-    color: '#111827',
-    lineHeight: 24,
-  },
-  footer: {
-    marginTop: 24,
-    padding: 16,
-    backgroundColor: '#EFF6FF',
-    borderRadius: 8,
-    borderLeftWidth: 4,
-    borderLeftColor: '#3B82F6',
-  },
-  footerText: {
-    fontSize: 14,
-    color: '#1E40AF',
-    lineHeight: 20,
   },
 });

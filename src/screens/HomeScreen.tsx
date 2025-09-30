@@ -1,8 +1,13 @@
-import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView } from 'react-native';
-import { Button } from '../components/Button';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { TerminalLayout } from '../components/TerminalLayout';
+import { TerminalWindow } from '../components/TerminalWindow';
+import { TerminalButton } from '../components/TerminalButton';
+import { TerminalText } from '../components/TerminalText';
+import { BootSequence } from '../components/CRTEffects';
 import { useLocalization } from '../contexts/LocalizationContext';
 import { LanguageSelector } from '../components/LanguageSelector';
+import { terminalColors, ascii, terminalFonts, terminalLayout } from '../constants/terminalColors';
 
 interface HomeScreenProps {
   navigation: any;
@@ -10,114 +15,139 @@ interface HomeScreenProps {
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const { t } = useLocalization();
+  const [showBootSequence, setShowBootSequence] = useState(true);
+  const [currentTime] = useState(new Date().toLocaleTimeString('en-US', { 
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  }));
+
+  const handleBootComplete = () => {
+    setShowBootSequence(false);
+  };
+
+  if (showBootSequence) {
+    return (
+      <BootSequence onComplete={handleBootComplete} />
+    );
+  }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.header}>
-          <Text style={styles.emoji}>💸</Text>
-          <Text style={styles.title}>{t('home.title')}</Text>
-          <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
+    <TerminalLayout statusText="OPERATIONAL">
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
+        <View style={styles.systemInfo}>
+          <TerminalText size="small" type="dim">
+            > SYSTEM INITIALIZED
+          </TerminalText>
+          <TerminalText size="small" type="dim">
+            > USER: VAULT_DWELLER
+          </TerminalText>
+          <TerminalText size="small" type="dim">
+            > LOCATION: VAULT 101
+          </TerminalText>
+          <TerminalText size="small" type="dim">
+            > DATE: 2287-09-30
+          </TerminalText>
         </View>
-        
+
+        <View style={styles.separator} />
+
+        <TerminalText size="h2" glow>
+          MAIN MENU - SELECT OPTION:
+        </TerminalText>
+
+        <View style={styles.menuContainer}>
+          <TerminalWindow title="BILL CALCULATOR" variant="single">
+            <TerminalText type="dim" size="small">
+              Split bills with precision
+            </TerminalText>
+            <TerminalButton
+              title="[1] ► BILL CALCULATOR"
+              onPress={() => navigation.navigate('Calculator')}
+              icon="[1]"
+              style={styles.menuButton}
+            />
+          </TerminalWindow>
+
+          <TerminalWindow title="TIPPING PROTOCOLS" variant="single">
+            <TerminalText type="dim" size="small">
+              Cultural tipping database
+            </TerminalText>
+            <TerminalButton
+              title="[2] ► TIP PROTOCOLS"
+              onPress={() => navigation.navigate('Info')}
+              icon="[2]"
+              variant="secondary"
+              style={styles.menuButton}
+            />
+          </TerminalWindow>
+
+          <TerminalWindow title="HISTORY MODULE" variant="single">
+            <TerminalText type="dim" size="small">
+              Access calculation history
+            </TerminalText>
+            <TerminalButton
+              title="[3] ► HISTORY"
+              onPress={() => navigation.navigate('History')}
+              icon="[3]"
+              variant="secondary"
+              style={styles.menuButton}
+            />
+          </TerminalWindow>
+
+          <TerminalWindow title="UNEQUAL SPLIT" variant="single">
+            <TerminalText type="dim" size="small">
+              Custom amount per person
+            </TerminalText>
+            <TerminalButton
+              title="[4] ► UNEQUAL SPLIT"
+              onPress={() => navigation.navigate('UnequalSplit')}
+              icon="[4]"
+              variant="secondary"
+              style={styles.menuButton}
+            />
+          </TerminalWindow>
+        </View>
+
+        <View style={styles.inputPrompt}>
+          <TerminalText size="body">
+            > AWAITING INPUT {ascii.cursor}
+          </TerminalText>
+        </View>
+
+        <View style={styles.separator} />
+
         <LanguageSelector />
-        
-        <View style={styles.buttons}>
-          <Button
-            title={t('home.startCalculating')}
-            onPress={() => navigation.navigate('Calculator')}
-            size="large"
-            style={styles.primaryButton}
-          />
-          
-          <Button
-            title={t('home.unequalSplit')}
-            onPress={() => navigation.navigate('UnequalSplit')}
-            variant="secondary"
-            size="large"
-            style={styles.secondaryButton}
-          />
-          
-          <Button
-            title={t('home.history')}
-            onPress={() => navigation.navigate('History')}
-            variant="secondary"
-            size="large"
-            style={styles.tertiaryButton}
-          />
-          
-          <Button
-            title={t('home.tippingInfo')}
-            onPress={() => navigation.navigate('Info')}
-            variant="secondary"
-            size="large"
-            style={styles.quaternaryButton}
-          />
-        </View>
-        
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>
-            {t('home.footerText')}
-          </Text>
-        </View>
-      </View>
-    </SafeAreaView>
+      </ScrollView>
+    </TerminalLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  scrollView: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
   },
   content: {
-    flex: 1,
-    justifyContent: 'center',
+    padding: terminalLayout.padding.section,
+  },
+  systemInfo: {
+    marginBottom: terminalLayout.spacing.lg,
+  },
+  separator: {
+    height: 1,
+    backgroundColor: terminalColors.terminal.dark,
+    marginVertical: terminalLayout.spacing.lg,
+  },
+  menuContainer: {
+    gap: terminalLayout.spacing.md,
+    marginBottom: terminalLayout.spacing.xl,
+  },
+  menuButton: {
+    marginTop: terminalLayout.spacing.sm,
+  },
+  inputPrompt: {
     alignItems: 'center',
-    paddingHorizontal: 24,
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 48,
-  },
-  emoji: {
-    fontSize: 64,
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 18,
-    color: '#4B5563',
-    textAlign: 'center',
-  },
-  buttons: {
-    width: '100%',
-    gap: 12,
-  },
-  primaryButton: {
-    width: '100%',
-  },
-  secondaryButton: {
-    width: '100%',
-  },
-  tertiaryButton: {
-    width: '100%',
-  },
-  quaternaryButton: {
-    width: '100%',
-  },
-  footer: {
-    marginTop: 48,
-    alignItems: 'center',
-  },
-  footerText: {
-    fontSize: 14,
-    color: '#9CA3AF',
-    textAlign: 'center',
+    marginVertical: terminalLayout.spacing.lg,
   },
 });

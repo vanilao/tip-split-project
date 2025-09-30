@@ -59,7 +59,8 @@
         {
           "photosPermission": "Allow TipSplit to access your photo library to select bill images for scanning."
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

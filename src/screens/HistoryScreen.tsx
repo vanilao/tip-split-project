@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, Alert } from 'react-native';
-import { Button } from '../components/Button';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { TerminalLayout } from '../components/TerminalLayout';
+import { TerminalWindow } from '../components/TerminalWindow';
+import { TerminalButton } from '../components/TerminalButton';
+import { TerminalText } from '../components/TerminalText';
 import { CalculationHistoryItem } from '../types';
 import { getCalculationHistory, clearCalculationHistory, deleteCalculation, formatHistoryDate } from '../utils/historyService';
 import { formatCurrency } from '../utils/formatters';
+import { terminalColors, ascii, terminalFonts, terminalLayout } from '../constants/terminalColors';
 
 interface HistoryScreenProps {
   navigation: any;
@@ -75,217 +79,202 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ navigation }) => {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <TerminalLayout statusText="LOADING">
         <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>กำลังโหลด...</Text>
+          <TerminalText size="h3" glow>
+            LOADING HISTORY DATABASE...
+          </TerminalText>
+          <TerminalText size="small" type="dim">
+            {'>'} ACCESSING STORAGE MODULE
+          </TerminalText>
+          <TerminalText size="small" type="dim">
+            {'>'} RETRIEVING CALCULATION RECORDS
+          </TerminalText>
         </View>
-      </SafeAreaView>
+      </TerminalLayout>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <TerminalLayout statusText="HISTORY ACCESS">
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-        <Text style={styles.title}>📊 ประวัติการคำนวณ</Text>
-        
-        {history.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyEmoji}>📝</Text>
-            <Text style={styles.emptyTitle}>ยังไม่มีประวัติ</Text>
-            <Text style={styles.emptySubtitle}>เริ่มคำนวณทิปเพื่อดูประวัติที่นี่</Text>
-            <Button
-              title="เริ่มคำนวณ"
-              onPress={() => navigation.navigate('Calculator')}
-              style={styles.emptyButton}
-            />
+        <TerminalWindow title="CALCULATION HISTORY DATABASE" variant="double">
+          <TerminalText size="h3" glow>
+            VAULT-TEC ACCOUNTING RECORDS v1.0
+          </TerminalText>
+
+          <View style={styles.databaseInfo}>
+            <TerminalText size="small" type="dim">
+              {'>'} ACCESSING CALCULATION HISTORY...
+            </TerminalText>
+            <TerminalText size="small" type="success">
+              {'>'} STATUS: CONNECTED
+            </TerminalText>
+            <TerminalText size="small" type="success">
+              {'>'} RECORDS FOUND: {history.length}
+            </TerminalText>
           </View>
-        ) : (
-          <>
-            <View style={styles.header}>
-              <Text style={styles.countText}>
-                {history.length} รายการ
-              </Text>
-              <Button
-                title="ลบทั้งหมด"
-                onPress={handleClearHistory}
-                variant="secondary"
-                size="small"
+
+          <View style={styles.separator} />
+        
+          {history.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <TerminalText size="h2" type="dim">
+                NO CALCULATION RECORDS FOUND
+              </TerminalText>
+              <TerminalText size="small" type="dim">
+                {'>'} DATABASE EMPTY - NO PREVIOUS CALCULATIONS
+              </TerminalText>
+              <TerminalText size="small" type="dim">
+                {'>'} RECOMMENDATION: EXECUTE NEW CALCULATION
+              </TerminalText>
+              <TerminalButton
+                title="[1] ► NEW CALCULATION"
+                onPress={() => navigation.navigate('Calculator')}
+                style={styles.emptyButton}
               />
             </View>
-
-            {history.map((item) => (
-              <View key={item.id} style={styles.historyItem}>
-                <TouchableOpacity
-                  style={styles.itemContent}
-                  onPress={() => handleUseCalculation(item)}
-                >
-                  <View style={styles.itemHeader}>
-                    <Text style={styles.itemTime}>
-                      {formatHistoryDate(item.timestamp)}
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => handleDeleteItem(item.id)}
-                      style={styles.deleteButton}
-                    >
-                      <Text style={styles.deleteButtonText}>×</Text>
-                    </TouchableOpacity>
-                  </View>
-                  
-                  <View style={styles.itemDetails}>
-                    <Text style={styles.itemAmount}>
-                      {formatCurrency(item.inputs.billAmount, item.currency)}
-                    </Text>
-                    <Text style={styles.itemPeople}>
-                      {item.inputs.numberOfPeople} คน
-                    </Text>
-                    <Text style={styles.itemTip}>
-                      {item.inputs.tipPercentage}% ทิป
-                    </Text>
-                  </View>
-                  
-                  <View style={styles.itemResult}>
-                    <Text style={styles.resultLabel}>ต่อคน:</Text>
-                    <Text style={styles.resultAmount}>
-                      {formatCurrency(item.result.perPersonAmount, item.currency)}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
+          ) : (
+            <>
+              <View style={styles.header}>
+                <TerminalText size="body" type="bright">
+                  TOTAL RECORDS: {history.length}
+                </TerminalText>
+                <TerminalButton
+                  title="[DELETE ALL]"
+                  onPress={handleClearHistory}
+                  variant="danger"
+                  style={styles.clearButton}
+                />
               </View>
-            ))}
-          </>
-        )}
+
+              <View style={styles.separator} />
+
+              {history.map((item, index) => (
+                <View key={item.id} style={styles.historyItem}>
+                  <TerminalText size="small" type="dim">
+                    [RECORD #{index + 1} - {formatHistoryDate(item.timestamp)}]
+                  </TerminalText>
+                  
+                  <View style={styles.itemContent}>
+                    <TouchableOpacity
+                      style={styles.itemTouchable}
+                      onPress={() => handleUseCalculation(item)}
+                    >
+                      <View style={styles.itemDetails}>
+                        <TerminalText size="body" type="bright">
+                          BILL AMOUNT: {formatCurrency(item.inputs.billAmount, item.currency)}
+                        </TerminalText>
+                        <TerminalText size="small" type="dim">
+                          {ascii.bullet} PERSONNEL: {item.inputs.numberOfPeople} PERSONS
+                        </TerminalText>
+                        <TerminalText size="small" type="dim">
+                          {ascii.bullet} TIP RATE: {item.inputs.tipPercentage}%
+                        </TerminalText>
+                        <TerminalText size="small" type="dim">
+                          {ascii.bullet} AMOUNT PER PERSON: {formatCurrency(item.result.perPersonAmount, item.currency)}
+                        </TerminalText>
+                      </View>
+                    </TouchableOpacity>
+                    
+                    <TerminalButton
+                      title="[DELETE]"
+                      onPress={() => handleDeleteItem(item.id)}
+                      variant="danger"
+                      style={styles.deleteButton}
+                    />
+                  </View>
+
+                  {index < history.length - 1 && (
+                    <View style={styles.entrySeparator} />
+                  )}
+                </View>
+              ))}
+            </>
+          )}
+
+          <View style={styles.separator} />
+
+          <View style={styles.databaseFooter}>
+            <TerminalText size="small" type="dim">
+              {'>'} SCROLL FOR MORE RECORDS...
+            </TerminalText>
+            <TerminalText size="small" type="dim">
+              {'>'} [SPACE] TO CONTINUE | [ESC] TO EXIT
+            </TerminalText>
+          </View>
+        </TerminalWindow>
       </ScrollView>
-    </SafeAreaView>
+    </TerminalLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
   scrollView: {
     flex: 1,
   },
   content: {
-    padding: 24,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#111827',
-    textAlign: 'center',
-    marginBottom: 32,
+    padding: terminalLayout.padding.section,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    padding: terminalLayout.padding.section,
   },
-  loadingText: {
-    fontSize: 16,
-    color: '#4B5563',
+  databaseInfo: {
+    marginVertical: terminalLayout.spacing.md,
+  },
+  separator: {
+    height: 1,
+    backgroundColor: terminalColors.terminal.dark,
+    marginVertical: terminalLayout.spacing.lg,
   },
   emptyContainer: {
     alignItems: 'center',
-    paddingVertical: 48,
-  },
-  emptyEmoji: {
-    fontSize: 64,
-    marginBottom: 16,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 8,
-  },
-  emptySubtitle: {
-    fontSize: 16,
-    color: '#4B5563',
-    textAlign: 'center',
-    marginBottom: 24,
+    paddingVertical: terminalLayout.spacing.xl,
   },
   emptyButton: {
-    width: '100%',
+    marginTop: terminalLayout.spacing.lg,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: terminalLayout.spacing.md,
   },
-  countText: {
-    fontSize: 16,
-    color: '#4B5563',
-    fontWeight: '500',
+  clearButton: {
+    paddingHorizontal: terminalLayout.spacing.md,
   },
   historyItem: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    marginVertical: terminalLayout.spacing.md,
   },
   itemContent: {
-    padding: 16,
-  },
-  itemHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
+    alignItems: 'flex-start',
+    marginTop: terminalLayout.spacing.sm,
   },
-  itemTime: {
-    fontSize: 14,
-    color: '#6B7280',
-  },
-  deleteButton: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#EF4444',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  deleteButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
+  itemTouchable: {
+    flex: 1,
+    marginRight: terminalLayout.spacing.sm,
   },
   itemDetails: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 12,
+    backgroundColor: terminalColors.terminal.bgDark,
+    borderWidth: 1,
+    borderColor: terminalColors.terminal.dark,
+    padding: terminalLayout.spacing.md,
   },
-  itemAmount: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#111827',
+  deleteButton: {
+    paddingHorizontal: terminalLayout.spacing.sm,
+    minWidth: 80,
   },
-  itemPeople: {
-    fontSize: 14,
-    color: '#4B5563',
+  entrySeparator: {
+    height: 1,
+    backgroundColor: terminalColors.terminal.veryDark,
+    marginVertical: terminalLayout.spacing.md,
   },
-  itemTip: {
-    fontSize: 14,
-    color: '#4B5563',
-  },
-  itemResult: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  databaseFooter: {
+    marginTop: terminalLayout.spacing.lg,
     alignItems: 'center',
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-  },
-  resultLabel: {
-    fontSize: 16,
-    color: '#4B5563',
-  },
-  resultAmount: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#3B82F6',
   },
 });

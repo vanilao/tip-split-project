@@ -7,7 +7,7 @@ export default function App() {
   return (
     <LocalizationProvider>
       <AppNavigator />
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </LocalizationProvider>
   );
 }

@@ -1,13 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, Alert, TouchableOpacity } from 'react-native';
-import { Input } from '../components/Input';
-import { Button } from '../components/Button';
+import { View, Text, StyleSheet, ScrollView, Alert, TouchableOpacity } from 'react-native';
+import { TerminalLayout } from '../components/TerminalLayout';
+import { TerminalWindow } from '../components/TerminalWindow';
+import { TerminalButton } from '../components/TerminalButton';
+import { TerminalText } from '../components/TerminalText';
+import { TerminalInput } from '../components/TerminalInput';
 import { CurrencySelector } from '../components/CurrencySelector';
 import { calculateTip, validateBillAmount, validateTipPercentage } from '../utils/calculations';
 import { formatNumber, formatPercentage, formatCurrency } from '../utils/formatters';
 import { saveCalculation } from '../utils/historyService';
 import { shareUnequalSplit } from '../utils/sharingService';
 import { Currency, currencies } from '../types';
+import { terminalColors, ascii, terminalFonts, terminalLayout } from '../constants/terminalColors';
 
 interface PersonAmount {
   id: string;
@@ -190,364 +194,320 @@ export const UnequalSplitScreen: React.FC<UnequalSplitScreenProps> = ({ navigati
   const isAmountsValid = Math.abs(totalPersonAmounts - billAmountNum) < 0.01;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <TerminalLayout statusText="UNEQUAL SPLIT">
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-        <Text style={styles.title}>⚖️ แบ่งบิลไม่เท่ากัน</Text>
-        
-        <CurrencySelector
-          selectedCurrency={selectedCurrency}
-          onCurrencyChange={setSelectedCurrency}
-          currencies={currencies}
-        />
-        
-        <View style={styles.billAmountSection}>
-          <Input
-            label={`ยอดบิลรวม (${selectedCurrency.symbol})`}
-            value={billAmount}
-            onChangeText={handleBillAmountChange}
-            placeholder="0.00"
-            keyboardType="numeric"
-            error={errors.billAmount}
-            accessibilityLabel="ยอดบิลรวม"
-            accessibilityHint="กรอกยอดเงินรวมของบิล"
-            style={styles.billAmountInput}
-          />
-          <Button
-            title="📷"
-            onPress={() => navigation.navigate('BillScan', {
-              onAmountScanned: (amount: number, currency: string) => {
-                setBillAmount(amount.toString());
-                const currencyObj = currencies.find(c => c.symbol === currency);
-                if (currencyObj) {
-                  setSelectedCurrency(currencyObj);
-                }
-              }
-            })}
-            variant="secondary"
-            size="small"
-            style={styles.scanButton}
-            accessibilityLabel="สแกนบิล"
-            accessibilityHint="ถ่ายรูปบิลเพื่อสกัดยอดเงินอัตโนมัติ"
-          />
-        </View>
-        
-        <Input
-          label="เปอร์เซ็นต์ทิป (%)"
-          value={tipPercentage}
-          onChangeText={handleTipPercentageChange}
-          placeholder="10"
-          keyboardType="numeric"
-          error={errors.tipPercentage}
-          accessibilityLabel="เปอร์เซ็นต์ทิป"
-          accessibilityHint="กรอกเปอร์เซ็นต์ทิปที่ต้องการ"
-        />
+        <TerminalWindow title="UNEQUAL BILL SPLIT MODULE" variant="double">
+          <TerminalText size="h3" glow>
+            CUSTOM AMOUNT DISTRIBUTION SYSTEM
+          </TerminalText>
 
-        <View style={styles.peopleSection}>
-          <View style={styles.peopleHeader}>
-            <Text style={styles.peopleTitle}>รายการคน</Text>
-            <Button
-              title="+ เพิ่มคน"
-              onPress={addPerson}
-              size="small"
-              style={styles.addButton}
+          <CurrencySelector
+            selectedCurrency={selectedCurrency}
+            onCurrencyChange={setSelectedCurrency}
+            currencies={currencies}
+          />
+          
+          <View style={styles.inputSection}>
+            <TerminalText size="small" type="dim">
+              TOTAL BILL AMOUNT ({selectedCurrency.symbol})
+            </TerminalText>
+            <View style={styles.inputRow}>
+              <TerminalInput
+                label=""
+                value={billAmount}
+                onChangeText={handleBillAmountChange}
+                placeholder="0.00"
+                keyboardType="numeric"
+                error={errors.billAmount}
+                accessibilityLabel="ยอดบิลรวม"
+                accessibilityHint="กรอกยอดเงินรวมของบิล"
+                style={styles.billAmountInput}
+              />
+              <TerminalButton
+                title="📷"
+                onPress={() => navigation.navigate('BillScan', {
+                  onAmountScanned: (amount: number, currency: string) => {
+                    setBillAmount(amount.toString());
+                    const currencyObj = currencies.find(c => c.symbol === currency);
+                    if (currencyObj) {
+                      setSelectedCurrency(currencyObj);
+                    }
+                  }
+                })}
+                variant="secondary"
+                style={styles.scanButton}
+                accessibilityLabel="สแกนบิล"
+                accessibilityHint="ถ่ายรูปบิลเพื่อสกัดยอดเงินอัตโนมัติ"
+              />
+            </View>
+          </View>
+          
+          <View style={styles.inputSection}>
+            <TerminalText size="small" type="dim">
+              TIP PERCENTAGE (%)
+            </TerminalText>
+            <TerminalInput
+              label=""
+              value={tipPercentage}
+              onChangeText={handleTipPercentageChange}
+              placeholder="10"
+              keyboardType="numeric"
+              error={errors.tipPercentage}
+              accessibilityLabel="เปอร์เซ็นต์ทิป"
+              accessibilityHint="กรอกเปอร์เซ็นต์ทิปที่ต้องการ"
             />
           </View>
 
-          {people.map((person, index) => (
-            <View key={person.id} style={styles.personRow}>
-              <View style={styles.personInputs}>
-                <Input
-                  label={`ชื่อคนที่ ${index + 1}`}
-                  value={person.name}
-                  onChangeText={(name) => handlePersonNameChange(person.id, name)}
-                  placeholder={`คนที่ ${index + 1}`}
-                  style={styles.nameInput}
-                />
-                <Input
-                  label={`ยอด (${selectedCurrency.symbol})`}
-                  value={person.amount.toString()}
-                  onChangeText={(amount) => handlePersonAmountChange(person.id, amount)}
-                  placeholder="0.00"
-                  keyboardType="numeric"
-                  style={styles.amountInput}
-                />
-              </View>
-              {people.length > 1 && (
-                <TouchableOpacity
-                  onPress={() => removePerson(person.id)}
-                  style={styles.removeButton}
-                >
-                  <Text style={styles.removeButtonText}>×</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          ))}
-
-          <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>ยอดรวม:</Text>
-            <Text style={[
-              styles.totalAmount,
-              !isAmountsValid && styles.totalAmountError
-            ]}>
-              {formatCurrency(totalPersonAmounts, selectedCurrency.symbol)}
-            </Text>
-          </View>
-
-          {!isAmountsValid && billAmount && (
-            <Text style={styles.errorText}>
-              ยอดรวมของแต่ละคนต้องเท่ากับยอดบิลรวม
-            </Text>
-          )}
-        </View>
-
-        {result && isAmountsValid && (
-          <View style={styles.resultSection}>
-            <Text style={styles.resultTitle}>💰 ผลการคำนวณ</Text>
-            
-            <View style={styles.resultSummary}>
-              <View style={styles.resultRow}>
-                <Text style={styles.resultLabel}>ทิปรวม:</Text>
-                <Text style={styles.resultValue}>
-                  {formatCurrency(result.tipAmount, selectedCurrency.symbol)}
-                </Text>
-              </View>
-              <View style={styles.resultRow}>
-                <Text style={styles.resultLabel}>ยอดรวม:</Text>
-                <Text style={styles.resultValue}>
-                  {formatCurrency(result.totalAmount, selectedCurrency.symbol)}
-                </Text>
-              </View>
+          <View style={styles.peopleSection}>
+            <View style={styles.peopleHeader}>
+              <TerminalText size="body" type="bright">
+                PERSONNEL ROSTER
+              </TerminalText>
+              <TerminalButton
+                title="[+ ADD PERSON]"
+                onPress={addPerson}
+                variant="secondary"
+                style={styles.addButton}
+              />
             </View>
 
-            <View style={styles.perPersonResults}>
-              {result.perPersonResults.map((person, index) => (
-                <View key={index} style={styles.personResult}>
-                  <Text style={styles.personName}>{person.name}</Text>
-                  <View style={styles.personDetails}>
-                    <Text style={styles.personAmount}>
-                      {formatCurrency(person.amount, selectedCurrency.symbol)}
-                    </Text>
-                    <Text style={styles.personTip}>
-                      +{formatCurrency(person.tipShare, selectedCurrency.symbol)} ทิป
-                    </Text>
-                    <Text style={styles.personTotal}>
-                      = {formatCurrency(person.total, selectedCurrency.symbol)}
-                    </Text>
+            {people.map((person, index) => (
+              <View key={person.id} style={styles.personRow}>
+                <View style={styles.personInputs}>
+                  <View style={styles.inputGroup}>
+                    <TerminalText size="small" type="dim">
+                      PERSON #{index + 1} NAME
+                    </TerminalText>
+                    <TerminalInput
+                      label=""
+                      value={person.name}
+                      onChangeText={(name) => handlePersonNameChange(person.id, name)}
+                      placeholder={`PERSON ${index + 1}`}
+                      style={styles.nameInput}
+                    />
+                  </View>
+                  <View style={styles.inputGroup}>
+                    <TerminalText size="small" type="dim">
+                      AMOUNT ({selectedCurrency.symbol})
+                    </TerminalText>
+                    <TerminalInput
+                      label=""
+                      value={person.amount.toString()}
+                      onChangeText={(amount) => handlePersonAmountChange(person.id, amount)}
+                      placeholder="0.00"
+                      keyboardType="numeric"
+                      style={styles.amountInput}
+                    />
                   </View>
                 </View>
-              ))}
-            </View>
-          </View>
-        )}
+                {people.length > 1 && (
+                  <TerminalButton
+                    title="[DELETE]"
+                    onPress={() => removePerson(person.id)}
+                    variant="danger"
+                    style={styles.removeButton}
+                  />
+                )}
+              </View>
+            ))}
 
-        <View style={styles.buttons}>
+            <View style={styles.totalRow}>
+              <TerminalText size="body" type="bright">
+                TOTAL AMOUNT:
+              </TerminalText>
+              <TerminalText size="body" type={isAmountsValid ? "success" : "error"}>
+                {formatCurrency(totalPersonAmounts, selectedCurrency.symbol)}
+              </TerminalText>
+            </View>
+
+            {!isAmountsValid && billAmount && (
+              <TerminalText size="small" type="error">
+                {'>'} ERROR: PERSONNEL AMOUNTS MUST EQUAL BILL TOTAL
+              </TerminalText>
+            )}
+          </View>
+
           {result && isAmountsValid && (
-            <>
-              <Button
-                title="บันทึกการคำนวณ"
-                onPress={handleSaveCalculation}
-                style={styles.saveButton}
-              />
-              <Button
-                title="📤 แชร์ผลลัพธ์"
-                onPress={handleShareCalculation}
-                variant="secondary"
-                style={styles.shareButton}
-              />
-            </>
+            <TerminalWindow title="CALCULATION RESULTS" variant="double">
+              <TerminalText size="h3" type="success" glow>
+                CALCULATION STATUS: SUCCESS
+              </TerminalText>
+              
+              <View style={styles.resultSummary}>
+                <View style={styles.resultBox}>
+                  <TerminalText size="small" type="dim">
+                    TOTAL TIP: {formatCurrency(result.tipAmount, selectedCurrency.symbol)}
+                  </TerminalText>
+                  <TerminalText size="small" type="dim">
+                    TOTAL AMOUNT: {formatCurrency(result.totalAmount, selectedCurrency.symbol)}
+                  </TerminalText>
+                </View>
+
+                <View style={styles.perPersonResults}>
+                  <TerminalText size="body" type="bright" glow>
+                    INDIVIDUAL BREAKDOWN:
+                  </TerminalText>
+                  {result.perPersonResults.map((person, index) => (
+                    <View key={index} style={styles.personResult}>
+                      <TerminalText size="body" type="bright">
+                        {person.name.toUpperCase()}
+                      </TerminalText>
+                      <View style={styles.personDetails}>
+                        <TerminalText size="small" type="dim">
+                          {ascii.bullet} BILL SHARE: {formatCurrency(person.amount, selectedCurrency.symbol)}
+                        </TerminalText>
+                        <TerminalText size="small" type="dim">
+                          {ascii.bullet} TIP SHARE: +{formatCurrency(person.tipShare, selectedCurrency.symbol)}
+                        </TerminalText>
+                        <TerminalText size="body" type="success" glow>
+                          {ascii.bullet} TOTAL: {formatCurrency(person.total, selectedCurrency.symbol)}
+                        </TerminalText>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              </View>
+
+              <View style={styles.actionButtons}>
+                <TerminalButton
+                  title="✓ SAVE TO HISTORY"
+                  onPress={handleSaveCalculation}
+                  style={styles.actionButton}
+                />
+                <TerminalButton
+                  title="📤 SHARE RESULTS"
+                  onPress={handleShareCalculation}
+                  variant="secondary"
+                  style={styles.actionButton}
+                />
+                <TerminalButton
+                  title="⮌ NEW CALCULATION"
+                  onPress={() => {
+                    setBillAmount('');
+                    setTipPercentage('10');
+                    setPeople([{ id: '1', name: 'คนที่ 1', amount: 0 }]);
+                    setErrors({});
+                    setResult(null);
+                  }}
+                  variant="secondary"
+                  style={styles.actionButton}
+                />
+              </View>
+            </TerminalWindow>
           )}
-          <Button
-            title="กลับ"
+
+          <TerminalButton
+            title="⮌ BACK TO MENU"
             onPress={() => navigation.goBack()}
             variant="secondary"
             style={styles.backButton}
           />
-        </View>
+        </TerminalWindow>
       </ScrollView>
-    </SafeAreaView>
+    </TerminalLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
   scrollView: {
     flex: 1,
   },
   content: {
-    padding: 24,
+    padding: terminalLayout.padding.section,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#111827',
-    textAlign: 'center',
-    marginBottom: 32,
+  inputSection: {
+    marginVertical: terminalLayout.spacing.md,
   },
-  peopleSection: {
-    marginBottom: 24,
-  },
-  peopleHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  peopleTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#111827',
-  },
-  addButton: {
-    paddingHorizontal: 16,
-  },
-  personRow: {
+  inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    marginBottom: 16,
-  },
-  personInputs: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: 12,
-  },
-  nameInput: {
-    flex: 1,
-  },
-  amountInput: {
-    flex: 1,
-  },
-  removeButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#EF4444',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 8,
-  },
-  removeButtonText: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  totalRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-    marginTop: 8,
-  },
-  totalLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-  },
-  totalAmount: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#3B82F6',
-  },
-  totalAmountError: {
-    color: '#EF4444',
-  },
-  errorText: {
-    color: '#EF4444',
-    fontSize: 14,
-    marginTop: 8,
-    textAlign: 'center',
-  },
-  resultSection: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  resultTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#111827',
-    textAlign: 'center',
-    marginBottom: 16,
-  },
-  resultSummary: {
-    marginBottom: 16,
-  },
-  resultRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  resultLabel: {
-    fontSize: 16,
-    color: '#4B5563',
-  },
-  resultValue: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-  },
-  perPersonResults: {
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-    paddingTop: 16,
-  },
-  personResult: {
-    marginBottom: 12,
-  },
-  personName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 4,
-  },
-  personDetails: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  personAmount: {
-    fontSize: 14,
-    color: '#4B5563',
-  },
-  personTip: {
-    fontSize: 14,
-    color: '#6B7280',
-  },
-  personTotal: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#3B82F6',
-  },
-  billAmountSection: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 12,
+    gap: terminalLayout.spacing.sm,
   },
   billAmountInput: {
     flex: 1,
   },
   scanButton: {
-    paddingHorizontal: 16,
+    paddingHorizontal: terminalLayout.spacing.md,
     minWidth: 60,
   },
-  buttons: {
-    gap: 12,
+  peopleSection: {
+    marginVertical: terminalLayout.spacing.lg,
   },
-  saveButton: {
-    width: '100%',
+  peopleHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: terminalLayout.spacing.md,
   },
-  shareButton: {
-    width: '100%',
+  addButton: {
+    paddingHorizontal: terminalLayout.spacing.md,
+  },
+  personRow: {
+    marginBottom: terminalLayout.spacing.md,
+  },
+  personInputs: {
+    flexDirection: 'row',
+    gap: terminalLayout.spacing.sm,
+    marginBottom: terminalLayout.spacing.sm,
+  },
+  inputGroup: {
+    flex: 1,
+  },
+  nameInput: {
+    marginTop: terminalLayout.spacing.xs,
+  },
+  amountInput: {
+    marginTop: terminalLayout.spacing.xs,
+  },
+  removeButton: {
+    paddingHorizontal: terminalLayout.spacing.sm,
+    minWidth: 80,
+  },
+  totalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: terminalLayout.spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: terminalColors.terminal.dark,
+    marginTop: terminalLayout.spacing.sm,
+  },
+  resultSummary: {
+    marginVertical: terminalLayout.spacing.lg,
+  },
+  resultBox: {
+    backgroundColor: terminalColors.terminal.bgDark,
+    borderWidth: 1,
+    borderColor: terminalColors.terminal.dark,
+    padding: terminalLayout.spacing.md,
+    marginBottom: terminalLayout.spacing.md,
+  },
+  perPersonResults: {
+    borderTopWidth: 1,
+    borderTopColor: terminalColors.terminal.dark,
+    paddingTop: terminalLayout.spacing.md,
+  },
+  personResult: {
+    marginBottom: terminalLayout.spacing.md,
+    backgroundColor: terminalColors.terminal.bgDark,
+    borderWidth: 1,
+    borderColor: terminalColors.terminal.veryDark,
+    padding: terminalLayout.spacing.sm,
+  },
+  personDetails: {
+    marginTop: terminalLayout.spacing.xs,
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: terminalLayout.spacing.sm,
+    marginTop: terminalLayout.spacing.lg,
+  },
+  actionButton: {
+    flex: 1,
+    minWidth: 120,
   },
   backButton: {
-    width: '100%',
+    marginTop: terminalLayout.spacing.lg,
   },
 });
